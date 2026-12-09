@@ -4,6 +4,11 @@ use std::env;
 use std::thread;
 use std::time::{Duration, Instant};
 
+// List prices (CAD) of products 1-10 in bestbuy-product-service, in id order.
+const CATALOG_PRICES: [f32; 10] = [
+    1199.99, 799.99, 349.99, 999.99, 549.99, 329.99, 649.99, 129.99, 299.99, 49.99,
+];
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let order_service_url =
         env::var("ORDER_SERVICE_URL").unwrap_or_else(|_| "http://localhost:3000".to_string());
@@ -57,9 +62,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         items.append(
             &mut (0..number_of_items)
                 .map(|_| {
-                    let product_id = rand::thread_rng().gen_range(1..10);
-                    let quantity = rand::thread_rng().gen_range(1..5);
-                    let price = rand::thread_rng().gen_range(1.0..100.0);
+                    // Pick a real product from the Best Buy catalog and use its list
+                    // price, so analytics on the stored orders reflect real revenue.
+                    let index = rand::thread_rng().gen_range(0..CATALOG_PRICES.len());
+                    let product_id = (index + 1) as u32;
+                    let quantity = rand::thread_rng().gen_range(1..4);
+                    let price = CATALOG_PRICES[index];
 
                     Item {
                         product_id,
